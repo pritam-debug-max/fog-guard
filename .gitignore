@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+server/.env
+server/data/
+aws/.aws-sam/
+aws/samconfig.toml
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+*.log

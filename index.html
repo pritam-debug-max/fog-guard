@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#15181b" />
+  <meta name="description" content="Fog Guard shows current weather, visibility and an estimated fog likelihood for six Indian cities, using Open-Meteo weather data." />
+  <title>Fog Guard | Visibility and fog monitoring</title>
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="offline-banner" id="offline-banner" role="status" hidden>You are offline. Fog Guard will show the last saved reading for each area and refresh when the connection returns.</div>
+
+  <header class="site-header">
+    <a class="brand" href="#overview" aria-label="Fog Guard home"><img src="/assets/logo.png" alt="" width="30" height="27" /><span>Fog Guard</span></a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#areas">Areas</a>
+      <a href="#visibility">Visibility</a>
+      <a href="#alerts">Alerts <span class="count" id="nav-alert-count" hidden>0</span></a>
+      <a href="#forecast">Forecast</a>
+      <a href="#trends">Trends</a>
+      <a href="#guide">Fog guide</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="overview" aria-labelledby="hero-name" aria-busy="true">
+      <div class="photo" id="hero-photo" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-controls">
+          <label class="picker" for="location"><span>Monitoring area</span>
+            <select id="location" name="location"></select>
+          </label>
+          <div class="hero-buttons">
+            <button type="button" class="btn" id="refresh-btn"><span class="btn-icon" id="refresh-icon"></span><span id="refresh-label">Refresh</span></button>
+            <button type="button" class="btn btn-quiet" id="export-btn" disabled><span class="btn-icon" id="export-icon"></span>Export CSV</button>
+          </div>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-text">
+            <p class="hero-place" id="hero-place">&nbsp;</p>
+            <h1 id="hero-name">Kolkata</h1>
+            <p class="hero-condition" id="hero-condition">Loading current conditions</p>
+            <p class="hero-summary" id="hero-summary"></p>
+          </div>
+          <dl class="hero-readings">
+            <div>
+              <dt>Visibility <span class="tag tag-model">Model</span></dt>
+              <dd><b id="hero-vis">–</b><small>km</small></dd>
+              <dd class="sub" id="hero-vis-class">&nbsp;</dd>
+            </div>
+            <div>
+              <dt>Fog likelihood <span class="tag tag-est">Estimate</span></dt>
+              <dd><b id="hero-fog">–</b><small>%</small></dd>
+              <dd class="sub" id="hero-fog-level">&nbsp;</dd>
+            </div>
+          </dl>
+        </div>
+
+        <p class="hero-foot" id="hero-foot"><span id="hero-updated">Updated –</span><span id="hero-next"></span><span>Weather data: Open-Meteo</span></p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <section class="block" id="areas" aria-labelledby="areas-title">
+      <div class="wrap">
+        <div class="block-head">
+          <h2 id="areas-title">All monitoring areas</h2>
+          <p id="areas-summary">Checking the six monitored cities.</p>
+        </div>
+        <div class="area-grid" id="area-grid"></div>
+      </div>
+    </section>
+
+    <section class="block block-tight" id="conditions" aria-labelledby="conditions-title">
+      <div class="wrap">
+        <div class="block-head">
+          <h2 id="conditions-title">Current conditions</h2>
+          <p>Values for the current hour from the Open-Meteo weather model. These are model values, not readings from a Fog Guard sensor.</p>
+        </div>
+        <div class="metrics">
+          <article class="metric"><h3>Temperature</h3><p class="metric-value"><b id="m-temp">–</b><small>°C</small></p><p class="metric-sub" id="m-temp-sub">&nbsp;</p></article>
+          <article class="metric"><h3>Relative humidity</h3><p class="metric-value"><b id="m-hum">–</b><small>%</small></p><div class="bar"><i id="m-hum-bar"></i></div><p class="metric-sub" id="m-hum-sub">&nbsp;</p></article>
+          <article class="metric"><h3>Wind speed</h3><p class="metric-value"><b id="m-wind">–</b><small>km/h</small></p><p class="metric-sub" id="m-wind-sub">&nbsp;</p></article>
+          <article class="metric"><h3>Cloud cover</h3><p class="metric-value"><b id="m-cloud">–</b><small>%</small></p><div class="bar"><i id="m-cloud-bar"></i></div><p class="metric-sub" id="m-cloud-sub">&nbsp;</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="visibility" aria-labelledby="vis-title">
+      <div class="wrap two-col">
+        <article class="panel">
+          <h2 id="vis-title">Visibility</h2>
+          <p class="big-reading"><b id="vis-value">–</b><small>km</small><span class="tag tag-model">Model</span></p>
+          <p class="vis-class" id="vis-class">&nbsp;</p>
+          <p class="muted" id="vis-advice">&nbsp;</p>
+          <div class="vis-scale" aria-hidden="true">
+            <div class="vis-track"><i data-c="very-poor"></i><i data-c="poor"></i><i data-c="reduced"></i><i data-c="moderate"></i><i data-c="good"></i><span class="vis-marker" id="vis-marker" hidden></span></div>
+            <div class="vis-labels"><span>Very poor</span><span>Poor</span><span>Reduced</span><span>Moderate</span><span>Good</span></div>
+          </div>
+          <p class="fine">Categories: under 0.2 km very poor, 0.2 to 1 km poor, 1 to 4 km reduced, 4 to 10 km moderate, 10 km and above good. Fog is conventionally reported when visibility falls below 1 km.</p>
+        </article>
+
+        <article class="panel">
+          <h2>Estimated fog likelihood</h2>
+          <p class="big-reading"><b id="fog-score">–</b><small>%</small><span class="tag tag-est">Estimate</span></p>
+          <p class="vis-class" id="fog-level">&nbsp;</p>
+          <p class="muted">Calculated by Fog Guard from the weather variables below. It is not a measurement of fog density.</p>
+          <ul class="factors" id="fog-factors"></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="block block-photo" id="alerts" aria-labelledby="alerts-title">
+      <div class="photo" id="alerts-photo" aria-hidden="true"></div>
+      <div class="photo-shade" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="block-head">
+          <h2 id="alerts-title">Alerts for the next 24 hours</h2>
+          <p id="alerts-sub">Warnings appear when modelled visibility drops below 1 km or the estimated fog likelihood reaches 50%.</p>
+        </div>
+        <div class="alert-list" id="alert-list"></div>
+        <div class="explain" id="explain-wrap" hidden>
+          <button type="button" class="btn" id="explain-btn">Explain this outlook</button>
+          <div class="explain-out" id="explain-out" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="forecast" aria-labelledby="forecast-title">
+      <div class="wrap">
+        <div class="block-head">
+          <h2 id="forecast-title">Next 24 hours</h2>
+          <p>Hourly forecast for <span id="forecast-place">the selected area</span>. Hours with visibility under 1 km are marked.</p>
+        </div>
+        <div class="hourly" id="forecast-list" tabindex="0" aria-label="Hourly forecast, scrolls horizontally"></div>
+      </div>
+    </section>
+
+    <section class="block" id="trends" aria-labelledby="trends-title">
+      <div class="wrap">
+        <div class="block-head head-row">
+          <div>
+            <h2 id="trends-title">Trends</h2>
+            <p>The shaded left side of each chart shows the previous 24 hours as reconstructed by the weather model. The right side is forecast. Fog Guard does not operate physical sensors, so there is no sensor history to show.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Chart range">
+            <button type="button" data-range="around" class="on" aria-pressed="true">Past and next 24 h</button>
+            <button type="button" data-range="ahead" aria-pressed="false">Next 48 h</button>
+          </div>
+        </div>
+        <div class="charts">
+          <figure class="chart-card"><figcaption>Temperature and dew point <small>°C. When the two lines meet, fog becomes more likely.</small></figcaption><div class="chart" id="chart-temp"></div><div class="legend"><span><i class="sw l-temp"></i>Temperature</span><span><i class="sw l-dew"></i>Dew point</span></div></figure>
+          <figure class="chart-card"><figcaption>Visibility <small>km, from the weather model</small></figcaption><div class="chart" id="chart-vis"></div><div class="legend"><span><i class="sw l-vis"></i>Visibility</span></div></figure>
+          <figure class="chart-card"><figcaption>Estimated fog likelihood <small>%, calculated by Fog Guard</small></figcaption><div class="chart" id="chart-fog"></div><div class="legend"><span><i class="sw l-fog"></i>Fog likelihood (estimate)</span></div></figure>
+        </div>
+        <div class="stored" id="stored-wrap" hidden>
+          <figure class="chart-card"><figcaption>Saved snapshots <small>Readings stored by Fog Guard's scheduled checks. These come from the same weather model and are not sensor data.</small></figcaption><div class="chart" id="chart-stored"></div><div class="legend"><span><i class="sw l-fog"></i>Fog likelihood (estimate)</span></div></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-guide" id="guide" aria-labelledby="guide-title">
+      <div class="wrap guide-grid">
+        <div class="photo guide-photo" id="guide-photo" role="img" aria-label="Fog among trees at dawn"></div>
+        <div class="guide-text">
+          <h2 id="guide-title">How fog forms, and why visibility matters</h2>
+          <h3>How fog forms</h3>
+          <p>Fog is a cloud at ground level. It forms when air cools to its dew point, the temperature at which the air can no longer hold its water vapour. The vapour condenses into droplets small enough to hang in the air. This happens most often on clear, still nights, when the ground loses heat quickly and the air above it becomes saturated by early morning.</p>
+          <h3>What to watch</h3>
+          <p>A small gap between temperature and dew point, humidity above 90%, light wind and a falling temperature are the usual signs that fog is developing. A strong wind mixes the air and tends to lift fog into low cloud or clear it.</p>
+          <h3>Why visibility matters</h3>
+          <p>Drivers cannot judge distance or the speed of other vehicles in fog, and stopping distances do not shrink to match. Flights and ferries are delayed when visibility drops below operating limits. Cutting speed and increasing following distance are the most effective responses on the road.</p>
+          <h3>How the fog likelihood estimate works</h3>
+          <p>Fog Guard combines six variables from the weather model: visibility, the gap between temperature and dew point, humidity, wind speed, cloud cover and temperature. Visibility and dew-point spread carry the most weight. If modelled visibility is under 1 km the estimate is at least 70%. If it is 10 km or more, the estimate is capped at 40%. The result is a guide to conditions, not a forecast issued by a meteorological agency.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="photo" id="footer-photo" aria-hidden="true"></div>
+    <div class="photo-shade" aria-hidden="true"></div>
+    <div class="wrap footer-inner">
+      <p><b>Fog Guard</b> is an information tool. For decisions about flights, shipping or road closures, follow official advisories from the India Meteorological Department and local authorities.</p>
+      <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer noopener">Open-Meteo.com</a> (CC BY 4.0, non-commercial use). Photography from Unsplash where available; illustrated scenes are generated for this project.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

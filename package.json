@@ -1,0 +1,27 @@
+{
+  "name": "fog-guard",
+  "version": "3.0.0",
+  "description": "Fog and visibility monitoring dashboard for six Indian cities, using Open-Meteo weather data.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:server\" \"npm:client\"",
+    "client": "vite --host",
+    "server": "node --watch server/index.js",
+    "build": "vite build",
+    "build:full": "vite build --mode fullstack",
+    "preview": "vite preview --host",
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sns": "^3.750.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "vite": "^5.4.14"
+  }
+}
