@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
@@ -67,6 +68,18 @@
 
         <p class="hero-foot" id="hero-foot"><span id="hero-updated">Updated –</span><span id="hero-next"></span><span>Weather data: Open-Meteo</span></p>
       </div>
+    </section>
+
+    <section class="wrap finder" aria-label="Find a place">
+      <div class="finder-row">
+        <form id="search-form" role="search"><input id="search-input" type="search" placeholder="Search any city or town" aria-label="Search any city or town" /><button class="btn" type="submit">Search</button></form>
+        <button type="button" class="btn btn-quiet" id="locate-btn">Use my location</button>
+        <button type="button" class="btn btn-quiet" id="map-btn">Pick on map</button>
+      </div>
+      <div class="results" id="search-results"></div>
+      <p id="place-msg" role="status"></p>
+      <div id="map" hidden></div>
+      <small>Coordinates you choose are sent to Open-Meteo for weather. Your own position is also sent to BigDataCloud, and map points to OpenStreetMap, to find the place name.</small>
     </section>
 
     <div class="wrap">
@@ -130,6 +143,8 @@
           <h2 id="alerts-title">Alerts for the next 24 hours</h2>
           <p id="alerts-sub">Warnings appear when modelled visibility drops below 1 km or the estimated fog likelihood reaches 50%.</p>
         </div>
+        <p><button type="button" class="btn" id="notify-btn">Enable browser alerts</button> <span id="notify-msg" role="status"></span></p>
+        <br />
         <div class="alert-list" id="alert-list"></div>
         <div class="explain" id="explain-wrap" hidden>
           <button type="button" class="btn" id="explain-btn">Explain this outlook</button>

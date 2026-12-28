@@ -6,6 +6,7 @@ All weather values come from the [Open-Meteo](https://open-meteo.com/) forecast 
 
 ## Features
 
+- Search any place, use your own location or pick a point on a map; optional browser alerts while the site is open.
 - Selecting an area makes a real request for that city's coordinates and updates the hero, metrics, visibility, alerts, hourly forecast, charts and area summary together.
 - Temperature, humidity, wind speed, cloud cover, dew point and modelled visibility for the current hour.
 - Estimated fog likelihood (0-100%) with a per-variable breakdown.
