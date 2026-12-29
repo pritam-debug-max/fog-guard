@@ -26,7 +26,7 @@ A weighted score from six variables (visibility 35%, dew-point spread 25%, humid
 
 Vite, vanilla JavaScript (ES modules), plain CSS, an SVG chart written for this project. Optional backend: Node.js + Express (local) or Python on AWS Lambda (deployment scaffold).
 
-## Run locally
+## Run
 
 Requires Node.js 18.17 or newer.
 
@@ -38,6 +38,7 @@ npm run dev          # frontend on http://localhost:5173 plus the optional API o
 Frontend only: `npm run client`. Tests: `npm test`. Static build: `npm run build` (output in `dist/`).
 
 To serve the built site and API together from Express: `npm run build:full && npm start` (http://localhost:3001). Copy `server/.env.example` to `server/.env` first if you want to change settings.
+Live at:https://fogguard.netlify.app
 
 ## Project structure
 
@@ -105,5 +106,3 @@ aws s3 sync ../dist s3://<SiteBucketName> --delete
 ## Future improvements
 
 Per-user saved areas and thresholds with sign-in, SMS opt-in flow, more cities, comparison with official observations, and unit toggles.
-##Live At
-https://fogguard.netlify.app
